@@ -3,26 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Weather Forecast App</title>
+  <title>Weather App with Search</title>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: "Segoe UI", sans-serif;
-    }
-
     body {
+      font-family: Arial, sans-serif;
       background: #f4f7fb;
-      color: #2d2d2d;
+      margin: 0;
       padding: 20px;
+      color: #2d2d2d;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1000px;
       margin: auto;
     }
 
@@ -31,165 +26,190 @@
       margin-bottom: 20px;
     }
 
-    header h1 {
+    h1 {
       color: #4a90e2;
+    }
+
+    .search-box {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      padding: 10px;
+      width: 250px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    .search-box button {
+      padding: 10px 15px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4a90e2;
+      color: white;
+      cursor: pointer;
     }
 
     .card {
       background: white;
       padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      border-radius: 12px;
       margin-bottom: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
     }
 
-    .current-weather {
+    .current {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .temp {
-      font-size: 48px;
+      font-size: 40px;
       font-weight: bold;
     }
 
     .forecast {
       display: flex;
-      overflow-x: auto;
       gap: 10px;
+      overflow-x: auto;
     }
 
     .day {
       min-width: 120px;
-      background: #f0f4ff;
-      padding: 15px;
+      background: #eef3ff;
+      padding: 10px;
       border-radius: 10px;
       text-align: center;
-    }
-
-    .analytics {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
     }
 
     canvas {
       width: 100% !important;
       height: 300px !important;
     }
-
-    .location {
-      font-size: 18px;
-      margin-bottom: 5px;
-      color: #555;
-    }
-
-    .description {
-      color: #777;
-    }
   </style>
 </head>
 
 <body>
-  <div class="container">
 
-    <header>
-      <h1>🌤 Weather Dashboard</h1>
-    </header>
+<div class="container">
 
-    <!-- Current Weather -->
-    <div class="card current-weather">
-      <div>
-        <div class="location">Your Location</div>
-        <div class="temp" id="temp">--°C</div>
-        <div class="description" id="desc">Loading...</div>
-      </div>
-      <div>
-        <h2 id="icon">☀️</h2>
-      </div>
-    </div>
+  <header>
+    <h1>🌤 Weather App</h1>
+  </header>
 
-    <!-- Forecast -->
-    <div class="card">
-      <h3>7-Day Forecast</h3>
-      <div class="forecast" id="forecast"></div>
-    </div>
-
-    <!-- Analytics -->
-    <div class="card analytics">
-      <h3>Analytics</h3>
-      <canvas id="tempChart"></canvas>
-      <canvas id="rainChart"></canvas>
-    </div>
-
+  <!-- SEARCH -->
+  <div class="search-box">
+    <input type="text" id="cityInput" placeholder="Enter city name..." />
+    <button onclick="searchCity()">Search</button>
   </div>
 
-  <script>
-    // Mock data (replace with API data later)
+  <!-- CURRENT WEATHER -->
+  <div class="card current">
+    <div>
+      <h3 id="cityName">City</h3>
+      <div class="temp" id="temp">--°C</div>
+      <p id="desc">--</p>
+    </div>
+    <div>
+      <h2 id="icon">☀️</h2>
+    </div>
+  </div>
+
+  <!-- FORECAST -->
+  <div class="card">
+    <h3>7-Day Forecast</h3>
+    <div class="forecast" id="forecast"></div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="card">
+    <h3>Analytics</h3>
+    <canvas id="tempChart"></canvas>
+    <canvas id="rainChart"></canvas>
+  </div>
+
+</div>
+
+<script>
+  function loadWeather(city) {
+    // Demo data (replace with API later)
     const data = {
-      current: {
-        temp: 28,
-        desc: "Sunny",
-        icon: "☀️"
-      },
-      forecast: [
-        { day: "Mon", temp: 30, rain: 10 },
-        { day: "Tue", temp: 32, rain: 20 },
-        { day: "Wed", temp: 29, rain: 40 },
-        { day: "Thu", temp: 27, rain: 60 },
-        { day: "Fri", temp: 25, rain: 70 },
-        { day: "Sat", temp: 26, rain: 30 },
-        { day: "Sun", temp: 28, rain: 15 }
-      ]
+      city: city,
+      temp: Math.floor(Math.random() * 15) + 20,
+      desc: "Partly Cloudy",
+      icon: "⛅",
+      forecast: []
     };
 
-    // Current Weather
-    document.getElementById("temp").innerText = data.current.temp + "°C";
-    document.getElementById("desc").innerText = data.current.desc;
-    document.getElementById("icon").innerText = data.current.icon;
+    for (let i = 1; i <= 7; i++) {
+      data.forecast.push({
+        day: "Day " + i,
+        temp: Math.floor(Math.random() * 10) + 20,
+        rain: Math.floor(Math.random() * 100)
+      });
+    }
+
+    // Update UI
+    document.getElementById("cityName").innerText = data.city;
+    document.getElementById("temp").innerText = data.temp + "°C";
+    document.getElementById("desc").innerText = data.desc;
+    document.getElementById("icon").innerText = data.icon;
 
     // Forecast UI
-    const forecastContainer = document.getElementById("forecast");
+    const forecastDiv = document.getElementById("forecast");
+    forecastDiv.innerHTML = "";
 
-    data.forecast.forEach(day => {
+    data.forecast.forEach(d => {
       const div = document.createElement("div");
       div.className = "day";
       div.innerHTML = `
-        <strong>${day.day}</strong>
-        <div>${day.temp}°C</div>
-        <div>🌧 ${day.rain}%</div>
+        <strong>${d.day}</strong>
+        <div>${d.temp}°C</div>
+        <div>🌧 ${d.rain}%</div>
       `;
-      forecastContainer.appendChild(div);
+      forecastDiv.appendChild(div);
     });
 
-    // Temperature Chart
+    // Charts
     new Chart(document.getElementById("tempChart"), {
       type: "line",
       data: {
         labels: data.forecast.map(d => d.day),
         datasets: [{
-          label: "Temperature (°C)",
+          label: "Temperature",
           data: data.forecast.map(d => d.temp),
-          fill: true,
           borderWidth: 2
         }]
       }
     });
 
-    // Rain Chart
     new Chart(document.getElementById("rainChart"), {
       type: "bar",
       data: {
         labels: data.forecast.map(d => d.day),
         datasets: [{
-          label: "Rain Probability (%)",
+          label: "Rain %",
           data: data.forecast.map(d => d.rain),
           borderWidth: 1
         }]
       }
     });
-  </script>
+  }
+
+  function searchCity() {
+    const city = document.getElementById("cityInput").value;
+    if (city.trim() !== "") {
+      loadWeather(city);
+    }
+  }
+
+  // Default load
+  loadWeather("Your Location");
+</script>
 
 </body>
 </html>
